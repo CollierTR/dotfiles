@@ -42,6 +42,7 @@ timer() {
 }
 
 issues() {
+  clear
   if [[ "$1" == "-m" ]]; then
     gh search issues --assignee @me --state open
   else
@@ -50,13 +51,18 @@ issues() {
 }
 
 work-issues() {
+  clear
   if [[ "$1" == "-m" ]]; then
-    az boards query --wiql "SELECT [System.Id], [System.Title], [System.State], [System.WorkItemType] FROM WorkItems WHERE [System.State] <> 'Done' AND [System.AssignedTo] = @me ORDER BY [System.Id]" -o table
+    az boards query --wiql "SELECT [System.Id], [System.Title], [System.State], [System.WorkItemType] FROM WorkItems WHERE [System.State] NOT IN ('Done', 'Closed', 'Resolved', 'Removed') AND [System.AssignedTo] = @me ORDER BY [System.Id]" -o table
     gh search issues --owner Bonnie-Plants-LLC --state open --assignee @me
   else
-    az boards query --wiql "SELECT [System.Id], [System.Title], [System.State], [System.WorkItemType], [System.Tags] FROM WorkItems WHERE [System.State] <> 'Done' ORDER BY [System.Id]" -o table
+    az boards query --wiql "SELECT [System.Id], [System.Title], [System.State], [System.WorkItemType], [System.Tags] FROM WorkItems WHERE [System.State] NOT IN ('Done', 'Closed', 'Resolved', 'Removed') ORDER BY [System.Id]" -o table
     gh search issues --owner Bonnie-Plants-LLC --state open
   fi
+}
+
+sprint() {
+  az boards query --wiql "SELECT [System.Id], [System.Title], [System.State], [System.WorkItemType] FROM WorkItems WHERE [System.State] NOT IN ('Done', 'Closed', 'Resolved', 'Removed') AND [System.AssignedTo] = @me AND [System.IterationPath] = 'Bonnie One\Sprint 9' ORDER BY [System.Id]" -o table
 }
 
 chime() {
